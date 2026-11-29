@@ -1,7 +1,7 @@
 /**
  * settings.js
  * The Settings tab: account, library folder, background behavior, the
- * activity log, and the app version.
+ * and the activity log.
  */
 
 function renderSettings(state) {
@@ -13,7 +13,7 @@ function renderSettings(state) {
   $('start-with-windows').checked = s.startWithWindows;
   $('start-with-windows').disabled = !state.canStartWithWindows;
   $('start-note').hidden = state.canStartWithWindows;
-  $('version').textContent = `Song Importer ${state.version}`;
+  $('version').textContent = `Song Importer, version ${state.version}`;
 }
 App.onState.push(renderSettings);
 

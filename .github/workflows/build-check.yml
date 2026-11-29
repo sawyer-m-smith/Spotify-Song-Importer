@@ -1,0 +1,31 @@
+# build-check.yml
+# On every pull request, builds the Windows installer (without publishing)
+# to make sure the app still packages correctly. The installer is attached
+# to the run as a download, so changes can be tried before merging.
+
+name: Build check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check that every file parses
+        shell: bash
+        run: for f in $(git ls-files 'src/*.js'); do node --check "$f"; done
+      - name: Build the installer
+        run: npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/*.exe
+          retention-days: 7
