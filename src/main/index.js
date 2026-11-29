@@ -47,7 +47,7 @@ function createWindow({ show }) {
     show: false,
     backgroundColor: '#101010',
     title: 'Song Importer',
-    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
+    icon: path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, '..', 'preload.js') },
   });
