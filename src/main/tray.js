@@ -13,7 +13,11 @@ let tray = null;
  * actions: { show, syncNow, quit, isStartWithWindows, setStartWithWindows, canStartWithWindows }
  */
 function createTray(actions) {
-  const icon = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'tray.png'));
+  // The same picture as the app icon. Windows gets an .ico, which holds every
+  // size it might need (16 px at normal scaling up to 32 px on 200% screens),
+  // so the tray icon stays sharp and matches the taskbar.
+  const file = process.platform === 'win32' ? 'icon.ico' : 'tray.png';
+  const icon = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', file));
   tray = new Tray(icon);
   tray.setToolTip('Song Importer');
   tray.on('click', actions.show);
