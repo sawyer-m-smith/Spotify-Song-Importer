@@ -1,17 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Song Importer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <h1>Song Importer</h1>
+    </div>
+    <div id="account" class="account" hidden>
+      <span id="account-email"></span>
+      <button id="logout" class="link">Log out</button>
+    </div>
+  </header>
 
-<h1>Spotify Importer</h1>
+  <main>
+    <section id="login-card" class="card" hidden>
+      <h2>Log in to sync your library</h2>
+      <p class="hint">Your songs back up to the cloud and show up on every PC you log in on.</p>
+      <form id="login-form" class="stack">
+        <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button id="login" class="primary" type="submit">Log in</button>
+        <p id="login-status" class="status"></p>
+      </form>
+    </section>
 
-<input id="link" placeholder="Paste a YouTube or SoundCloud link">
-<button id="import">Import</button>
-<p id="status"></p>
+    <section class="card">
+      <h2>Import a song</h2>
+      <form id="import-form" class="row">
+        <input id="link" type="url" placeholder="Paste a YouTube or SoundCloud link" required>
+        <button id="import" class="primary" type="submit">Import</button>
+      </form>
+      <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+      <p id="status" class="status"></p>
+    </section>
 
-<h2>Log in</h2>
-<input id="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
-<button id="login">Log in</button>
-<p id="login-status"></p>
+    <section class="card">
+      <div class="card-head">
+        <h2>Your library</h2>
+        <div class="actions">
+          <button id="open-folder">Open folder</button>
+          <button id="sync">Sync now</button>
+        </div>
+      </div>
+      <p id="sync-status" class="status"></p>
+      <p class="folder"><span id="folder"></span></p>
+    </section>
 
-<button id="sync">Sync now</button>
-<p id="sync-status"></p>
+    <section id="spotify-tip" class="card tip" hidden>
+      <div class="card-head">
+        <h2>First time? Show these songs in Spotify</h2>
+        <button id="tip-close" class="link">Done</button>
+      </div>
+      <ol>
+        <li>In Spotify, open <b>Settings</b> and turn on <b>Show Local Files</b>.</li>
+        <li>Under <b>Local Files</b>, turn off <b>Downloads</b> and <b>Music Library</b>.</li>
+        <li>Click <b>Add a source</b> and choose your library folder. <button id="copy-folder" class="link">Copy its path</button></li>
+      </ol>
+      <p class="hint">You only do this once per computer. New songs then appear in Your Library under Local Files.</p>
+    </section>
 
-<script src="renderer.js"></script>
+    <details class="log">
+      <summary>Activity</summary>
+      <div id="log"></div>
+    </details>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
