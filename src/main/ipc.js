@@ -14,9 +14,10 @@ const queue = require('./queue');
 const syncRunner = require('./syncRunner');
 const spotify = require('./spotify');
 const updater = require('./updater');
+const friends = require('./friends');
 const { AUDIO_EXTENSIONS } = require('./config');
 
-function register({ getWindow, applyStartWithWindows, canStartWithWindows, installUpdate }) {
+function register({ getWindow, applyStartWithWindows, canStartWithWindows, installUpdate, log = () => {} }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => fn(...args));
   const win = () => getWindow();
 
@@ -150,7 +151,9 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows, insta
   // ---- Spotify ----
   handle('spotify:connect', async () => {
     try {
-      return { ok: true, ...(await spotify.connect()) };
+      const result = await spotify.connect();
+      syncRunner.syncSoon(500); // look for friends on Spotify straight away
+      return { ok: true, ...result };
     } catch (err) {
       return { ok: false, error: err.message };
     }
@@ -166,6 +169,33 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows, insta
       return { ok: false, error: err.message };
     }
   });
+
+  // ---- Friends and shared collections ----
+  // Each one answers { ok: true, ... } or { ok: false, error } for the window.
+  const safely = (fn) => async (...args) => {
+    try {
+      return { ok: true, result: await fn(...args) };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  };
+  handle('friends:overview', () => friends.overview(log));
+  handle('friends:setName', safely((name) => friends.setName(name)));
+  handle('friends:addByCode', safely((code) => friends.addByCode(code)));
+  handle('friends:remove', safely((id) => friends.removeFriend(id)));
+  handle('collections:create', safely((name, ids) => friends.createCollection(name, Array.isArray(ids) ? ids : [])));
+  handle('collections:addMember', safely((cid, id) => friends.addMember(String(cid), String(id))));
+  handle('collections:leave', safely((cid) => friends.leaveCollection(String(cid))));
+  handle('collections:share', safely(async (cid, names) => {
+    const count = await friends.shareSongs(String(cid), (Array.isArray(names) ? names : [names]).map(String), log);
+    syncRunner.syncSoon(1000);
+    return count;
+  }));
+  handle('collections:unshare', safely(async (cid, name) => {
+    await friends.unshareSong(String(cid), String(name));
+    syncRunner.syncSoon(1000);
+  }));
+  handle('collections:openFolder', () => shell.openPath(friends.sharedDir()));
 
   // ---- Updates ----
   handle('update:check', () => updater.check());

@@ -12,6 +12,9 @@ into Spotify, and keeps your library the same on every PC you use.
   It is added to your chosen playlist instead of downloaded, so it plays
   everywhere, even on a TV or speaker.
 - **Edit** titles, artists, albums, and covers in the Library tab.
+- **Friends**: people who follow each other on Spotify and both use the app
+  are linked automatically (or add a friend by code). Shared collections put
+  the same songs on everyone's PC.
 - **Sync** your library through Supabase. Adding, editing, or deleting a song
   on one PC does the same on the others.
 - **Runs in the background** from the system tray, can start with Windows, and
@@ -65,6 +68,11 @@ that keep each person's songs private. For friends to sign up without an
 email link, turn off **Confirm email** under Authentication > Sign In /
 Providers > Email.
 
+**Friends** (optional): run [`supabase/friends.sql`](supabase/friends.sql) in
+the SQL Editor too. It adds friend codes, friendships, and shared collections
+(the `shared` storage bucket), with rules so people only see their own friends
+and the collections they're in.
+
 **Spotify** (optional matching): create an app at
 https://developer.spotify.com/dashboard with the redirect URI
 `http://127.0.0.1:43821/callback` and the Web API checked. Put its Client ID
@@ -104,6 +112,7 @@ Window (src/renderer)  <-- preload.js bridge -->  Main process (src/main)
 | `src/main/importer.js` | Downloads links with yt-dlp; converts files and zips |
 | `src/main/splitter.js` | Splits one long video into songs (timestamps, chapters, or quiet gaps) |
 | `src/main/timestamps.js` | Reads a track list like "3:15 Song name" |
+| `src/main/friends.js` | Friends (Spotify auto-link and friend codes) and shared collections |
 | `src/main/queue.js` | Imports one item at a time and reports progress |
 | `src/main/matcher.js` | Decides whether a link is a song Spotify already has |
 | `src/main/spotify.js` | Spotify sign-in, search, and adding to playlists |

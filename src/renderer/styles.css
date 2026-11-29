@@ -251,3 +251,30 @@ button.wide { width: 100%; }
 @media (max-width: 760px) {
   .step { grid-template-columns: 1fr; }
 }
+
+/* ---- Friends tab ---- */
+.grow { flex: 1; min-width: 0; }
+.code { font: 700 20px/1 ui-monospace, Consolas, monospace; letter-spacing: 2px; color: var(--green); background: var(--panel-2); padding: 8px 12px; border-radius: 8px; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.person { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel-2); border-radius: 10px; }
+.person.pending { opacity: 0.75; border: 1px dashed var(--line); }
+.person .name { font-weight: 700; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #000; background: linear-gradient(135deg, var(--green), #0f7a3a); flex: none; }
+.danger-link { color: var(--red) !important; }
+.new-collection { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 4px; }
+.new-collection input { flex: 1 1 240px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: flex; flex-direction: row; align-items: center; gap: 6px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--ink); cursor: pointer; }
+.chip input { width: 15px; height: 15px; min-height: 0; accent-color: var(--green); }
+.collections { display: grid; gap: 12px; margin-top: 12px; }
+.collection { background: var(--panel-2); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
+.collection h3 { margin: 0 0 2px; font-size: 16px; }
+.shared-songs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+.shared-songs li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; background: #1b1b1b; font-size: 13px; }
+.share-row { display: flex; align-items: flex-end; gap: 8px; }
+.share-row label { flex: 1; }
+#fr-main { display: grid; gap: 16px; }
+#fr-main .row { flex-wrap: nowrap; }
+#fr-main .row input, #fr-main .row select { flex: 1 1 auto; width: auto; }
+#fr-main .row button { flex: none; }
+.collection .row select { max-width: 260px; }

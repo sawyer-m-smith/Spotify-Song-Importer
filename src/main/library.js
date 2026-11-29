@@ -169,6 +169,7 @@ module.exports = {
   libraryDir,
   safeFileName,
   uniqueName,
+  songPath,
   guessFromName,
   readTags,
   listSongs,

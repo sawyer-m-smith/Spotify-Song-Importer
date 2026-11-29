@@ -2,7 +2,7 @@
 <!--
   index.html
   The layout of the app window: the header with tabs, the Import, Library,
-  Settings, and Help tabs, the account screen, and the song editor.
+  Friends, Settings, and Help tabs, the account screen, and the song editor.
   The look is in styles.css; the behavior is in the .js files loaded at the end.
 -->
 <html lang="en">
@@ -21,6 +21,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab-btn" role="tab" data-tab="import" aria-selected="true">Import</button>
       <button class="tab-btn" role="tab" data-tab="library" aria-selected="false">Library <span id="song-count" class="count"></span></button>
+      <button class="tab-btn" role="tab" data-tab="friends" aria-selected="false">Friends <span id="friend-badge" class="count"></span></button>
       <button class="tab-btn" role="tab" data-tab="settings" aria-selected="false">Settings</button>
       <button class="tab-btn" role="tab" data-tab="help" aria-selected="false">Help</button>
     </nav>
@@ -182,6 +183,64 @@
       </div>
     </section>
 
+
+    <!-- Friends tab: friends and shared collections -->
+    <section id="tab-friends" class="tab-panel" hidden>
+      <div id="fr-signed-out" class="card" hidden>
+        <h2>Friends</h2>
+        <p class="muted">Sign in to add friends and share collections. <button class="link" data-goto="settings">Go to Settings</button></p>
+      </div>
+      <div id="fr-setup" class="card tip" hidden>
+        <h2>One-time setup needed</h2>
+        <p class="muted" id="fr-setup-text"></p>
+      </div>
+
+      <div id="fr-main" hidden>
+        <div class="grid2">
+          <div class="card">
+            <h2>You</h2>
+            <label>Your name, as friends see it
+              <div class="row"><input id="fr-name" maxlength="40"><button id="fr-name-save">Save</button></div>
+            </label>
+            <p class="muted small">Your friend code</p>
+            <div class="row"><span id="fr-code" class="code"></span><button id="fr-code-copy" class="small-btn">Copy</button></div>
+            <p id="fr-me-status" class="status"></p>
+          </div>
+          <div class="card">
+            <h2>Add a friend</h2>
+            <p id="fr-spotify-line" class="muted small"></p>
+            <button id="fr-spotify-btn" class="small-btn" hidden></button>
+            <label>Or type their friend code
+              <div class="row"><input id="fr-add-code" placeholder="A1B2-C3D4" maxlength="9"><button id="fr-add" class="primary">Add</button></div>
+            </label>
+            <p id="fr-add-status" class="status"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Friends</h2></div>
+          <ul id="fr-list" class="people"></ul>
+          <p id="fr-empty" class="empty">No friends yet. Follow each other on Spotify, or share your friend code.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Shared collections</h2>
+            <button id="fr-open-shared" class="link">Open shared folder</button>
+          </div>
+          <p class="muted small">Songs in a collection land on everyone's PC, in the shared folder. Add that folder in Spotify once, like your own folder (<button class="link" data-help="pc">see how</button>): <span id="fr-shared-path" class="path"></span></p>
+          <form id="fr-new" class="new-collection">
+            <input id="fr-new-name" placeholder="New collection name, like Car Music" maxlength="60">
+            <div id="fr-new-friends" class="chips"></div>
+            <button class="primary" type="submit">Create</button>
+          </form>
+          <p id="fr-new-status" class="status"></p>
+          <div id="fr-collections" class="collections"></div>
+          <p class="muted small">To share a song, open it in the Library tab and pick a collection.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Help tab: picture guides for getting songs onto every device -->
     <section id="tab-help" class="tab-panel" hidden>
       <div class="help-intro">
@@ -214,7 +273,7 @@
           <div class="step-text">
             <span class="step-num">2</span>
             <h3>Point Spotify at your song folder</h3>
-            <p>Under <b>Local Files</b>, turn off <b>Downloads</b> and <b>Music Library</b> so Spotify doesn't add other files from your PC. Then click <b>Add a source</b> and choose your library folder.</p>
+            <p>Under <b>Local Files</b>, turn off <b>Downloads</b> and <b>Music Library</b> so Spotify doesn't add other files from your PC. Then click <b>Add a source</b> and choose your library folder. If friends share collections with you, add the <b>Spotify Imports (Shared)</b> folder the same way.</p>
             <button id="help-copy-path" class="small-btn">Copy the folder path</button>
           </div>
           <div class="mock">
@@ -376,6 +435,10 @@
           <label>Artist <input id="ed-artist"></label>
           <label>Album <input id="ed-album"></label>
           <p id="ed-file" class="muted small path"></p>
+          <div id="ed-share" class="share-row" hidden>
+            <label>Share with a collection <select id="ed-share-target"></select></label>
+            <button id="ed-share-btn" type="button">Share</button>
+          </div>
         </div>
       </div>
       <p id="ed-status" class="status"></p>
@@ -400,6 +463,7 @@
   <script src="settings.js"></script>
   <script src="spotify.js"></script>
   <script src="updates.js"></script>
+  <script src="friends.js"></script>
   <script src="help.js"></script>
 </body>
 </html>
