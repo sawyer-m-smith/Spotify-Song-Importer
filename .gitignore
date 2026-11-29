@@ -1,2 +1,4 @@
+# Files Git should never upload
 node_modules/
 bin/
+dist/

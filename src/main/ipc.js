@@ -13,9 +13,10 @@ const library = require('./library');
 const queue = require('./queue');
 const syncRunner = require('./syncRunner');
 const spotify = require('./spotify');
+const updater = require('./updater');
 const { AUDIO_EXTENSIONS } = require('./config');
 
-function register({ getWindow, applyStartWithWindows, canStartWithWindows }) {
+function register({ getWindow, applyStartWithWindows, canStartWithWindows, installUpdate }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => fn(...args));
   const win = () => getWindow();
 
@@ -29,6 +30,7 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows }) {
       canStartWithWindows: canStartWithWindows(),
       sync: syncRunner.getStatus(),
       spotify: spotify.status(),
+      update: updater.getState(),
       jobs: queue.snapshot(),
     };
   });
@@ -160,6 +162,10 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows }) {
       return { ok: false, error: err.message };
     }
   });
+
+  // ---- Updates ----
+  handle('update:check', () => updater.check());
+  handle('update:install', () => installUpdate());
 
   // ---- Settings ----
   handle('settings:set', (changes) => {

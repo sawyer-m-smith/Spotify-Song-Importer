@@ -38,6 +38,9 @@ contextBridge.exposeInMainWorld('api', {
   disconnectSpotify: call('spotify:disconnect'),
   spotifyPlaylists: call('spotify:playlists'),
 
+  checkForUpdate: call('update:check'),
+  installUpdate: call('update:install'),
+
   setSettings: call('settings:set'),
   chooseFolder: call('settings:chooseFolder'),
   openExternal: call('shell:openExternal'),
@@ -46,4 +49,5 @@ contextBridge.exposeInMainWorld('api', {
   onJobs: listen('jobs'),
   onSyncStatus: listen('sync-status'),
   onLibraryChanged: listen('library-changed'),
+  onUpdateStatus: listen('update-status'),
 });
