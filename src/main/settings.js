@@ -13,6 +13,7 @@ const file = () => path.join(app.getPath('userData'), 'settings.json');
 function defaults() {
   return {
     libraryDir: path.join(app.getPath('music'), 'Spotify Imports'),
+    sharedDir: path.join(app.getPath('music'), 'Spotify Imports (Shared)'),
     closeToTray: true,
     startWithWindows: false,
     skipAccount: false, // true when the user chose to use the app without signing in

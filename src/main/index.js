@@ -96,6 +96,7 @@ function start() {
       quitting = true; // let the window close for real
       updater.installNow();
     },
+    log,
   });
 
   createWindow({ show: !process.argv.includes('--hidden') });
@@ -128,6 +129,7 @@ function start() {
       else tray.setToolTip('Song Importer');
     },
     libraryChanged: () => send('library-changed'),
+    friendsChanged: () => send('friends-changed'),
     log,
   });
 

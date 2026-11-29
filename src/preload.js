@@ -38,6 +38,17 @@ contextBridge.exposeInMainWorld('api', {
   disconnectSpotify: call('spotify:disconnect'),
   spotifyPlaylists: call('spotify:playlists'),
 
+  friendsOverview: call('friends:overview'),
+  setFriendName: call('friends:setName'),
+  addFriendByCode: call('friends:addByCode'),
+  removeFriend: call('friends:remove'),
+  createCollection: call('collections:create'),
+  addCollectionMember: call('collections:addMember'),
+  leaveCollection: call('collections:leave'),
+  shareSongs: call('collections:share'),
+  unshareSong: call('collections:unshare'),
+  openSharedFolder: call('collections:openFolder'),
+
   checkForUpdate: call('update:check'),
   installUpdate: call('update:install'),
 
@@ -50,4 +61,5 @@ contextBridge.exposeInMainWorld('api', {
   onSyncStatus: listen('sync-status'),
   onLibraryChanged: listen('library-changed'),
   onUpdateStatus: listen('update-status'),
+  onFriendsChanged: listen('friends-changed'),
 });

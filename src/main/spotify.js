@@ -18,7 +18,7 @@ const path = require('path');
 const { SPOTIFY_CLIENT_ID, SPOTIFY_REDIRECT_PORT } = require('./config');
 
 const REDIRECT_URI = `http://127.0.0.1:${SPOTIFY_REDIRECT_PORT}/callback`;
-const SCOPES = ['playlist-read-private', 'playlist-read-collaborative', 'playlist-modify-private', 'playlist-modify-public', 'user-library-read', 'user-library-modify'];
+const SCOPES = ['playlist-read-private', 'playlist-read-collaborative', 'playlist-modify-private', 'playlist-modify-public', 'user-library-read', 'user-library-modify', 'user-follow-read'];
 
 const tokenFile = () => path.join(app.getPath('userData'), 'spotify.json');
 
@@ -50,6 +50,7 @@ async function tokenRequest(params) {
     access_token: data.access_token,
     refresh_token: data.refresh_token || old.refresh_token, // Spotify may or may not send a new one
     expires_at: Date.now() + (data.expires_in - 60) * 1000,
+    scope: data.scope || old.scope || '', // what the app is allowed to do
     user: old.user,
   };
   saveTokens(tokens);
@@ -134,7 +135,14 @@ function disconnect() {
 
 function status() {
   const tokens = loadTokens();
-  return { configured: isConfigured(), connected: !!tokens?.refresh_token, user: tokens?.user || null };
+  const connected = !!tokens?.refresh_token;
+  return {
+    configured: isConfigured(),
+    connected,
+    user: tokens?.user || null,
+    // Connections made before friends existed can't see who you follow until you reconnect.
+    canSeeFollows: connected && String(tokens?.scope || '').split(' ').includes('user-follow-read'),
+  };
 }
 
 // ---- Calling the Spotify Web API ----
@@ -229,4 +237,15 @@ async function search(query, limit = 8) {
   return data?.tracks?.items || [];
 }
 
-module.exports = { connect, disconnect, status, playlists, search, addToTarget, isConfigured, REDIRECT_URI };
+/** For each Spotify user id, whether you follow them. */
+async function followsUsers(ids) {
+  const result = new Map();
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const answers = await api(`/me/following/contains?type=user&ids=${chunk.map(encodeURIComponent).join(',')}`);
+    chunk.forEach((id, n) => result.set(id, !!answers?.[n]));
+  }
+  return result;
+}
+
+module.exports = { connect, disconnect, status, playlists, search, addToTarget, followsUsers, isConfigured, REDIRECT_URI };
