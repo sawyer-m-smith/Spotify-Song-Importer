@@ -63,7 +63,8 @@ function renderJobs(jobs) {
         const detail = document.createElement('span');
         detail.className = 'detail';
         detail.textContent =
-          job.status === 'waiting' ? 'Waiting' : job.status === 'failed' ? job.error : job.status === 'done' ? 'Added' + (job.saved.length > 1 ? ` ${job.saved.length} songs` : '') : job.detail;
+          job.status === 'waiting' ? 'Waiting' : job.status === 'failed' ? job.error : job.status === 'done' ? job.detail || 'Added' : job.detail;
+        if (job.status === 'done' && job.onSpotify?.length) li.classList.add('spotify');
         detail.title = detail.textContent;
         li.append(icon, label, detail);
         if (job.status === 'working') {

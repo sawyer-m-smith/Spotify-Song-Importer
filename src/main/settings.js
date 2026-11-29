@@ -18,6 +18,8 @@ function defaults() {
     skipAccount: false, // true when the user chose to use the app without signing in
     trayHintShown: false,
     spotifyTipDone: false,
+    useSpotifyVersion: false, // add the real Spotify song instead of downloading, when one exists
+    spotifyTarget: { id: 'liked', name: 'Liked Songs' }, // where matched songs are added
   };
 }
 

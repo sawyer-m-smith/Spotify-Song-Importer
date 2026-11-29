@@ -13,7 +13,7 @@ let tray = null;
  * actions: { show, syncNow, quit, isStartWithWindows, setStartWithWindows, canStartWithWindows }
  */
 function createTray(actions) {
-  const icon = nativeImage.createFromPath(path.join(app.getAppPath(), 'build', 'tray.png'));
+  const icon = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'tray.png'));
   tray = new Tray(icon);
   tray.setToolTip('Song Importer');
   tray.on('click', actions.show);

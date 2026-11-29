@@ -64,6 +64,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 20px; }
 .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .row.between { justify-content: space-between; margin-top: 12px; }
+.row.bottom { align-items: flex-end; flex-wrap: nowrap; }
 .stack { display: grid; gap: 10px; }
 @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .brand span { display: none; } }
 
@@ -108,6 +109,7 @@ button.wide { width: 100%; }
 .job .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .job .detail { color: var(--mute); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
 .job[data-status="failed"] .detail { color: var(--red); }
+.job.spotify .detail { color: var(--green); }
 .job .bar { grid-column: 2 / 4; height: 3px; background: #333; border-radius: 2px; overflow: hidden; }
 .job .bar > div { height: 100%; background: var(--green); transition: width 0.2s; }
 
@@ -132,6 +134,9 @@ button.wide { width: 100%; }
 .log summary::after { content: " (show)"; color: var(--mute); font-size: 13px; }
 .log[open] summary::after { content: " (hide)"; }
 #log { margin-top: 12px; max-height: 260px; overflow-y: auto; background: #000; border-radius: 10px; padding: 10px; font: 12px/1.45 Consolas, monospace; color: #cfcfcf; white-space: pre-wrap; }
+
+/* ---- Update banner ---- */
+.banner { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 20px; background: #16251b; border-bottom: 1px solid #1f4a2c; font-weight: 600; }
 
 /* ---- Account screen ---- */
 .gate { position: fixed; inset: 0; z-index: 20; background: radial-gradient(circle at 50% 0%, #17311f, var(--bg) 60%); display: grid; place-items: center; padding: 20px; }
