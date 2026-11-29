@@ -15,7 +15,7 @@
 <body>
   <header class="top">
     <div class="brand">
-      <img src="../../build/icon.png" alt="" width="28" height="28">
+      <img src="../assets/icon.png" alt="" width="28" height="28">
       <span>Song Importer</span>
     </div>
     <nav class="tabs" role="tablist">
@@ -28,10 +28,16 @@
     </button>
   </header>
 
+  <!-- Shown when a new version has downloaded -->
+  <div id="update-banner" class="banner" hidden>
+    <span id="update-text"></span>
+    <button id="update-restart" class="primary">Restart now</button>
+  </div>
+
   <!-- Account screen: shown until you log in or choose to skip -->
   <div id="gate" class="gate" hidden>
     <div class="gate-card">
-      <img src="../../build/icon.png" alt="" width="56" height="56">
+      <img src="../assets/icon.png" alt="" width="56" height="56">
       <h1>Welcome to Song Importer</h1>
       <p class="muted">Sign in to back up your songs and keep them in sync on every PC. You can also use the app without an account.</p>
       <div class="seg" role="tablist">
@@ -158,7 +164,14 @@
         <div id="log"></div>
       </details>
 
-      <p id="version" class="muted small center"></p>
+      <div class="card">
+        <h2>About</h2>
+        <p id="version" class="muted"></p>
+        <div class="row">
+          <button id="check-update">Check for updates</button>
+          <span id="update-line" class="muted small"></span>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -199,5 +212,6 @@
   <script src="library.js"></script>
   <script src="settings.js"></script>
   <script src="spotify.js"></script>
+  <script src="updates.js"></script>
 </body>
 </html>

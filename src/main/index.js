@@ -13,6 +13,7 @@ const syncRunner = require('./syncRunner');
 const ipc = require('./ipc');
 const { createTray } = require('./tray');
 const { getTools } = require('./tools');
+const updater = require('./updater');
 
 let win = null;
 let tray = null;
@@ -46,7 +47,7 @@ function createWindow({ show }) {
     show: false,
     backgroundColor: '#101010',
     title: 'Song Importer',
-    icon: path.join(app.getAppPath(), 'build', 'icon.png'),
+    icon: path.join(__dirname, '..', 'assets', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, '..', 'preload.js') },
   });
@@ -87,7 +88,15 @@ function applyStartWithWindows(enabled) {
 }
 
 function start() {
-  ipc.register({ getWindow: () => win, applyStartWithWindows, canStartWithWindows });
+  ipc.register({
+    getWindow: () => win,
+    applyStartWithWindows,
+    canStartWithWindows,
+    installUpdate: () => {
+      quitting = true; // let the window close for real
+      updater.installNow();
+    },
+  });
 
   createWindow({ show: !process.argv.includes('--hidden') });
 
@@ -121,6 +130,8 @@ function start() {
     libraryChanged: () => send('library-changed'),
     log,
   });
+
+  updater.start({ log, changed: (state) => send('update-status', state) });
 
   // Get yt-dlp and ffmpeg ready in the background so the first import is quick.
   getTools(log).then(() => log('Import tools ready.')).catch((err) => log('Could not set up yt-dlp or ffmpeg: ' + err.message));

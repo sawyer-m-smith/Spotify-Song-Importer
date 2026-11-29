@@ -135,6 +135,9 @@ button.wide { width: 100%; }
 .log[open] summary::after { content: " (hide)"; }
 #log { margin-top: 12px; max-height: 260px; overflow-y: auto; background: #000; border-radius: 10px; padding: 10px; font: 12px/1.45 Consolas, monospace; color: #cfcfcf; white-space: pre-wrap; }
 
+/* ---- Update banner ---- */
+.banner { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 20px; background: #16251b; border-bottom: 1px solid #1f4a2c; font-weight: 600; }
+
 /* ---- Account screen ---- */
 .gate { position: fixed; inset: 0; z-index: 20; background: radial-gradient(circle at 50% 0%, #17311f, var(--bg) 60%); display: grid; place-items: center; padding: 20px; }
 .gate-card { width: 100%; max-width: 400px; text-align: center; display: grid; gap: 12px; justify-items: center; }
