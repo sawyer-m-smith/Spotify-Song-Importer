@@ -29,6 +29,10 @@ create policy "Own songs" on public.songs for all to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
+-- Newer Supabase projects don't let signed-in users touch new tables until
+-- they are allowed to. The policy above still limits them to their own rows.
+grant select, insert, update, delete on public.songs to authenticated;
+
 -- 3. The storage bucket and its rules
 insert into storage.buckets (id, name, public)
 values ('songs', 'songs', false)
