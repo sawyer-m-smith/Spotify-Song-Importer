@@ -38,9 +38,22 @@ jobs:
         id: check
         shell: bash
         run: |
-          if gh release view "v${{ steps.info.outputs.version }}" -R "${{ steps.info.outputs.repo }}" > /dev/null 2>&1; then
+          draft=$(gh release view "v${{ steps.info.outputs.version }}" -R "${{ steps.info.outputs.repo }}" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = "false" ]; then
             echo "Version ${{ steps.info.outputs.version }} is already released, nothing to do."
             echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Make the release first (as a draft), so the installer and its
+      # update files are all uploaded into one release instead of racing to
+      # create it. It goes public at the end, once everything is uploaded.
+      - name: Create a draft release
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        run: |
+          v="v${{ steps.info.outputs.version }}"
+          if ! gh release view "$v" -R "${{ steps.info.outputs.repo }}" > /dev/null 2>&1; then
+            gh release create "$v" -R "${{ steps.info.outputs.repo }}" --draft --title "$v" --target "$GITHUB_SHA" --generate-notes
           fi
 
       - uses: actions/setup-node@v4
@@ -55,3 +68,8 @@ jobs:
       - name: Build and publish the installer
         if: steps.check.outputs.skip != 'true'
         run: npx electron-builder --win --publish always
+
+      - name: Publish the release
+        if: steps.check.outputs.skip != 'true'
+        shell: bash
+        run: gh release edit "v${{ steps.info.outputs.version }}" -R "${{ steps.info.outputs.repo }}" --draft=false --latest
