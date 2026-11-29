@@ -68,11 +68,10 @@ in `SPOTIFY_CLIENT_ID` in [`src/main/config.js`](src/main/config.js). New
 Spotify apps are in development mode, so add each person's Spotify email
 under **User Management**.
 
-**Releases** (installer and auto-updates): releases are published to the
-public repo set in `build.publish` in `package.json`, so the app's code can
-stay private. The release workflow needs a repository secret named
-`RELEASES_TOKEN`: a GitHub token that can write to that releases repo
-(fine-grained token, Contents: read and write).
+**Releases** (installer and auto-updates): releases are published to this
+repo's GitHub Releases page, so the repo must be **public** (installed apps
+download updates from there without a password). The release workflow uses
+the built-in `GITHUB_TOKEN`, so there is no secret to set up.
 
 ### Releasing a new version
 

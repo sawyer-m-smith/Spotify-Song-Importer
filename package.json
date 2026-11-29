@@ -74,7 +74,7 @@
       {
         "provider": "github",
         "owner": "sawyer-m-smith",
-        "repo": "song-importer-releases",
+        "repo": "Spotify-Song-Importer",
         "releaseType": "release"
       }
     ]
