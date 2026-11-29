@@ -72,7 +72,11 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows, insta
       .map((u) => String(u).trim())
       .filter((u) => /^https?:\/\//i.test(u));
     if (!clean.length) return { ok: false, error: 'Paste at least one link that starts with http.' };
-    queue.addUrls([...new Set(clean)], { playlist: !!options?.playlist });
+    queue.addUrls([...new Set(clean)], {
+      playlist: !!options?.playlist,
+      split: !!options?.split,
+      timestamps: typeof options?.timestamps === 'string' ? options.timestamps.slice(0, 20000) : '',
+    });
     return { ok: true, count: clean.length };
   });
 

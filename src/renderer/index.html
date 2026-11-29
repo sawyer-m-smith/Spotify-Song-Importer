@@ -67,8 +67,15 @@
               <label class="check" title="Adds Spotify's own version to your chosen playlist instead of downloading, when Spotify has the song">
                 <input type="checkbox" id="use-spotify"> <span>Use Spotify's version when it exists <span id="spotify-hint" class="muted small"></span></span>
               </label>
+              <label class="check" title="For full albums, mixtapes, and sets: cuts one long video into separate songs">
+                <input type="checkbox" id="split-songs"> Split one long video into separate songs
+              </label>
             </div>
             <button id="import-links" class="primary">Import</button>
+          </div>
+          <div id="split-options" class="split-options" hidden>
+            <p class="muted small">Songs are found automatically from the video's timestamps or chapters (header lines like an album name become the album). If the video has none, paste the times here, one song per line.</p>
+            <textarea id="split-timestamps" rows="5" placeholder="Optional, for example:&#10;Album name&#10;0:00 First song&#10;3:15 Second song"></textarea>
           </div>
           <p id="links-status" class="status"></p>
         </div>

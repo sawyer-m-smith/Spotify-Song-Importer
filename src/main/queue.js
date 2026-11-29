@@ -7,6 +7,7 @@
 
 const path = require('path');
 const importer = require('./importer');
+const splitter = require('./splitter');
 const matcher = require('./matcher');
 const spotify = require('./spotify');
 const settings = require('./settings');
@@ -33,10 +34,18 @@ function add(job) {
   jobs.push({ id: nextId++, status: 'waiting', percent: 0, detail: '', error: '', saved: [], onSpotify: [], ...job });
 }
 
-/** Adds links (one song each, or whole playlists if asked). */
-function addUrls(urls, { playlist = false } = {}) {
+/**
+ * Adds links (one song each, or whole playlists if asked). With split on,
+ * each link is one long video that gets cut into separate songs, using the
+ * pasted timestamps if there are any (only used when there is one link).
+ */
+function addUrls(urls, { playlist = false, split = false, timestamps = '' } = {}) {
   for (const url of urls) {
-    add({ kind: 'url', label: url, source: url, playlist: playlist && importer.isPlaylistUrl(url) });
+    if (split) {
+      add({ kind: 'url', label: url, source: url, split: true, timestamps: urls.length === 1 ? timestamps : '' });
+    } else {
+      add({ kind: 'url', label: url, source: url, playlist: playlist && importer.isPlaylistUrl(url) });
+    }
   }
   changed();
   processNext();
@@ -119,6 +128,36 @@ async function importUsingSpotify(job) {
 
 const useSpotify = () => settings.get().useSpotifyVersion && spotify.status().connected;
 
+/** Splits one long video into songs (see splitter.js). */
+async function splitJob(job) {
+  const target = settings.get().spotifyTarget;
+  // With "Use Spotify's version" on, songs Spotify has are added there instead of being cut
+  const handledElsewhere = useSpotify()
+    ? async (song) => {
+        try {
+          const track = await matcher.findOnSpotify({ ...song, duration: song.end - song.start });
+          if (!track) return false;
+          const artists = track.artists.map((a) => a.name).join(', ');
+          const added = await spotify.addToTarget(target, track);
+          listeners.log(`${added ? 'Added' : 'Already in'} ${target.name}: ${track.name} by ${artists}`);
+          job.onSpotify.push({ name: track.name, artists, added });
+          return true;
+        } catch (err) {
+          listeners.log(`Spotify search failed for ${song.title}: ${err.message}`);
+          return false;
+        }
+      }
+    : null;
+  const { saved, method } = await splitter.splitUrl(job.source, {
+    timestamps: job.timestamps,
+    handledElsewhere,
+    log: listeners.log,
+    onUpdate: ({ percent, detail }) => update(job, { percent, detail }),
+  });
+  job.method = method;
+  return saved;
+}
+
 async function processNext() {
   if (running) return;
   const job = jobs.find((j) => j.status === 'waiting');
@@ -129,13 +168,15 @@ async function processNext() {
   try {
     let saved;
     if (job.kind === 'url') {
-      saved = useSpotify() ? await importUsingSpotify(job) : await download(job, job.source, job.playlist);
+      if (job.split) saved = await splitJob(job);
+      else saved = useSpotify() ? await importUsingSpotify(job) : await download(job, job.source, job.playlist);
     } else {
       saved = [await importer.importFile(job.source, { log: listeners.log })];
     }
     const parts = [];
     if (job.onSpotify.length) parts.push(`${job.onSpotify.length} on Spotify, added to ${settings.get().spotifyTarget.name}`);
-    if (saved.length) parts.push(saved.length === 1 && !job.onSpotify.length ? saved[0] : `${saved.length} downloaded`);
+    if (job.split) parts.push(`Split into ${saved.length} song${saved.length === 1 ? '' : 's'} using ${job.method}`);
+    else if (saved.length) parts.push(saved.length === 1 && !job.onSpotify.length ? saved[0] : `${saved.length} downloaded`);
     update(job, { status: 'done', percent: 100, saved, detail: parts.join(', ') });
     if (saved.length) listeners.imported(saved);
   } catch (err) {
