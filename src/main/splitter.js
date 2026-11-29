@@ -98,7 +98,7 @@ async function planFromSilence(sourceFile, info, ffmpeg) {
   });
   if (cuts.length < 2) return null;
 
-  const name = songFromInfo(info).title || 'Part';
+  const name = albumFromTitle(info) || 'Part';
   const songs = cuts.map((start, i) => ({ start, title: `${name} (Part ${i + 1})`, album: null, artist: null }));
   return { songs: withEnds(songs, duration), method: 'quiet gaps in the audio' };
 }
