@@ -92,7 +92,6 @@ button.danger.armed { background: var(--red); color: #000; border-color: var(--r
 button.link { background: none; border: 0; padding: 0; min-height: 0; color: var(--green); }
 button.link:hover { text-decoration: underline; }
 button.wide { width: 100%; }
-.hint { margin: -4px 0 6px 28px; }
 .status { margin: 8px 0 0; min-height: 1.4em; color: var(--mute); font-size: 14px; }
 .status.error { color: var(--red); }
 .status.good { color: var(--green); }

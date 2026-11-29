@@ -10,18 +10,8 @@ $('import-links').addEventListener('click', async () => {
   const result = await window.api.importUrls(urls, { playlist: $('whole-playlist').checked });
   if (!result.ok) return App.setStatus('links-status', result.error, 'error');
   $('links').value = '';
-  updatePlaylistChoice();
   App.setStatus('links-status', `Added ${result.count} link${result.count === 1 ? '' : 's'} to the queue.`, 'good');
 });
-
-// The playlist option only shows up when a pasted link belongs to a playlist.
-const isPlaylistLink = (url) => /[?&]list=|\/playlist|\/sets\//i.test(url);
-function updatePlaylistChoice() {
-  const any = $('links').value.split(/\s+/).some(isPlaylistLink);
-  $('playlist-choice').hidden = !any;
-  if (!any) $('whole-playlist').checked = false;
-}
-$('links').addEventListener('input', updatePlaylistChoice);
 
 // Ctrl+Enter in the box imports too
 $('links').addEventListener('keydown', (event) => {
