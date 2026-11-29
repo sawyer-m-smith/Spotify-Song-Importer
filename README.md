@@ -5,6 +5,9 @@ into Spotify, and keeps your library the same on every PC you use.
 
 - **Import** links (one song or whole playlists), audio files, or zips. Every
   song becomes an mp3 with the right title, artist, and square cover art.
+- **Split** one long video (a full album or mixtape) into separate songs, using
+  its timestamps, chapters, or timestamps you paste. Album headers in the
+  track list become each song's album.
 - **Use Spotify's own version** when a song is already on Spotify (optional).
   It is added to your chosen playlist instead of downloaded, so it plays
   everywhere, even on a TV or speaker.
@@ -98,6 +101,8 @@ Window (src/renderer)  <-- preload.js bridge -->  Main process (src/main)
 | `src/main/index.js` | Starts the app: window, tray, background sync, updates |
 | `src/main/ipc.js` | Answers every request the window makes |
 | `src/main/importer.js` | Downloads links with yt-dlp; converts files and zips |
+| `src/main/splitter.js` | Splits one long video into songs (timestamps, chapters, or quiet gaps) |
+| `src/main/timestamps.js` | Reads a track list like "3:15 Song name" |
 | `src/main/queue.js` | Imports one item at a time and reports progress |
 | `src/main/matcher.js` | Decides whether a link is a song Spotify already has |
 | `src/main/spotify.js` | Spotify sign-in, search, and adding to playlists |
