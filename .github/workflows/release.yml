@@ -38,10 +38,15 @@ jobs:
         id: check
         shell: bash
         run: |
-          draft=$(gh release view "v${{ steps.info.outputs.version }}" -R "${{ steps.info.outputs.repo }}" --json isDraft -q .isDraft 2>/dev/null || echo none)
-          if [ "$draft" = "false" ]; then
+          v="v${{ steps.info.outputs.version }}"
+          repo="${{ steps.info.outputs.repo }}"
+          info=$(gh release view "$v" -R "$repo" --json isDraft,assets -q '"\(.isDraft) \([.assets[].name] | map(select(endswith(".exe"))) | length)"' 2>/dev/null || echo "none 0")
+          if [ "$info" = "false 1" ]; then
             echo "Version ${{ steps.info.outputs.version }} is already released, nothing to do."
             echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$info" != "none 0" ] && [ "${info%% *}" = "false" ]; then
+            echo "Release $v is missing its installer (an earlier run failed). Removing it to build again."
+            gh release delete "$v" -R "$repo" --yes --cleanup-tag
           fi
 
       # Make the release first (as a draft), so the installer and its
