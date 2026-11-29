@@ -2,7 +2,7 @@
 <!--
   index.html
   The layout of the app window: the header with tabs, the Import, Library,
-  and Settings tabs, the account screen, and the song editor.
+  Settings, and Help tabs, the account screen, and the song editor.
   The look is in styles.css; the behavior is in the .js files loaded at the end.
 -->
 <html lang="en">
@@ -22,6 +22,7 @@
       <button class="tab-btn" role="tab" data-tab="import" aria-selected="true">Import</button>
       <button class="tab-btn" role="tab" data-tab="library" aria-selected="false">Library <span id="song-count" class="count"></span></button>
       <button class="tab-btn" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+      <button class="tab-btn" role="tab" data-tab="help" aria-selected="false">Help</button>
     </nav>
     <button id="sync-pill" class="pill" title="Sync now">
       <span class="dot"></span><span id="sync-text">Not signed in</span>
@@ -109,7 +110,7 @@
           <li>Under <b>Local Files</b>, turn off <b>Downloads</b> and <b>Music Library</b>.</li>
           <li>Click <b>Add a source</b> and choose your library folder. <button id="copy-path" class="link">Copy its path</button></li>
         </ol>
-        <p class="muted small">Once per computer. New songs then show up in Your Library under Local Files.</p>
+        <p class="muted small">Once per computer. New songs then show up in Your Library under Local Files. <button class="link" data-help="pc">See the picture guide</button></p>
       </div>
 
       <div class="toolbar">
@@ -180,6 +181,185 @@
         </div>
       </div>
     </section>
+
+    <!-- Help tab: picture guides for getting songs onto every device -->
+    <section id="tab-help" class="tab-panel" hidden>
+      <div class="help-intro">
+        <h2>Play your songs everywhere</h2>
+        <p class="muted">Pick a device to see how. Each one only needs setting up once.</p>
+        <div class="help-nav" role="tablist">
+          <button class="help-btn" data-help="pc" aria-selected="true">This PC</button>
+          <button class="help-btn" data-help="phone" aria-selected="false">Phone</button>
+          <button class="help-btn" data-help="other" aria-selected="false">Other PCs</button>
+          <button class="help-btn" data-help="tv" aria-selected="false">TVs and speakers</button>
+        </div>
+      </div>
+
+      <!-- This PC -->
+      <div class="help-page" id="help-pc">
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">1</span>
+            <h3>Turn on Local Files in Spotify</h3>
+            <p>In the Spotify app on this PC, click your profile picture, then <b>Settings</b>. Under <b>Your Library</b>, turn on <b>Show Local Files</b>.</p>
+          </div>
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span><em>Spotify Settings</em></div>
+            <div class="mock-title">Your Library</div>
+            <div class="mock-row"><span>Show Local Files</span><i class="toggle on"></i></div>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">2</span>
+            <h3>Point Spotify at your song folder</h3>
+            <p>Under <b>Local Files</b>, turn off <b>Downloads</b> and <b>Music Library</b> so Spotify doesn't add other files from your PC. Then click <b>Add a source</b> and choose your library folder.</p>
+            <button id="help-copy-path" class="small-btn">Copy the folder path</button>
+          </div>
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span><em>Spotify Settings</em></div>
+            <div class="mock-title">Show songs from</div>
+            <div class="mock-row dim"><span>Downloads</span><i class="toggle"></i></div>
+            <div class="mock-row dim"><span>Music Library</span><i class="toggle"></i></div>
+            <div class="mock-row"><span>Spotify Imports</span><i class="toggle on"></i></div>
+            <div class="mock-pill">Add a source</div>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">3</span>
+            <h3>Find your songs</h3>
+            <p>Open <b>Your Library</b> and click <b>Local Files</b>. From there you can play them or add them to any playlist.</p>
+            <p class="note"><b>New songs not showing up?</b> Fully quit Spotify and open it again. Closing the window isn't enough: right-click the Spotify icon by the clock and choose <b>Quit</b>.</p>
+          </div>
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span><em>Your Library</em></div>
+            <div class="mock-row lib"><i class="art local"></i><span>Local Files<small>Playlist · 24 songs</small></span></div>
+            <div class="mock-row lib dim"><i class="art liked"></i><span>Liked Songs<small>Playlist</small></span></div>
+            <div class="mock-row lib dim"><i class="art"></i><span>Your playlist<small>Playlist</small></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone -->
+      <div class="help-page" id="help-phone" hidden>
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">1</span>
+            <h3>Put the songs in a playlist on your PC</h3>
+            <p>Phones can't see your PC's folders, only playlists. In Spotify on your PC, select songs in <b>Local Files</b>, right-click, and choose <b>Add to playlist</b>.</p>
+          </div>
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span><em>Local Files</em></div>
+            <div class="mock-row lib"><i class="art"></i><span>Numbers<small>Yeat</small></span></div>
+            <div class="mock-menu">
+              <div>Add to queue</div>
+              <div class="hi">Add to playlist &rsaquo;</div>
+              <div>Go to artist</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">2</span>
+            <h3>Turn on local audio files on your phone</h3>
+            <p>In the Spotify app on your phone, tap your profile picture, then <b>Settings and privacy</b>. Under <b>Apps and devices</b> (it can be under <b>Local files</b>), turn on <b>Show audio files from this device</b> or <b>Local audio files</b>.</p>
+          </div>
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="mock-title">Settings</div>
+            <div class="mock-row small"><span>Local audio files</span><i class="toggle on"></i></div>
+            <div class="mock-row small dim"><span>Data saver</span><i class="toggle"></i></div>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">3</span>
+            <h3>Same Wi-Fi, Spotify open on both</h3>
+            <p>Connect your phone to the <b>same Wi-Fi</b> as your PC, and keep Spotify open on both. Your phone copies the songs straight from your PC over Wi-Fi, which is why both need to be on.</p>
+          </div>
+          <div class="mock wifi">
+            <div class="device pc"></div>
+            <div class="waves"><i></i><i></i><i></i></div>
+            <div class="device mobile"></div>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">4</span>
+            <h3>Download the playlist on your phone</h3>
+            <p>Open the playlist on your phone and tap the <b>download arrow</b>. When it turns green, the songs live on your phone and play anywhere, even with no Wi-Fi.</p>
+            <p class="note">Added more songs later? Add them to the playlist on your PC, then open the playlist on your phone while on the same Wi-Fi again.</p>
+          </div>
+          <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="playlist-cover"></div>
+            <div class="mock-title center">My imports</div>
+            <div class="dl-row"><i class="dl"></i><i class="play"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other PCs -->
+      <div class="help-page" id="help-other" hidden>
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">1</span>
+            <h3>Install Song Importer and sign in</h3>
+            <p>Install the app on the other PC and log in with the <b>same account</b>. Every song you've imported downloads into that PC's library folder by itself, and keeps syncing from then on: new songs, edits, and deletes.</p>
+          </div>
+          <div class="mock sync">
+            <div class="device pc"><span>This PC</span></div>
+            <div class="cloud"></div>
+            <div class="device pc"><span>Other PC</span></div>
+          </div>
+        </div>
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">2</span>
+            <h3>Set up Spotify there once</h3>
+            <p>Do the <button class="link" data-help="pc">This PC</button> steps on that computer too, so its Spotify knows where the songs are. Playlists you made already work there, because Spotify matches local songs by name.</p>
+          </div>
+          <div class="mock">
+            <div class="mock-bar"><span></span><span></span><span></span><em>Spotify Settings</em></div>
+            <div class="mock-row"><span>Show Local Files</span><i class="toggle on"></i></div>
+            <div class="mock-row"><span>Spotify Imports</span><i class="toggle on"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TVs and speakers -->
+      <div class="help-page" id="help-tv" hidden>
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">!</span>
+            <h3>Imported songs can't play on TVs, speakers, or consoles</h3>
+            <p>When you send music to a TV or speaker with Spotify Connect, the TV streams it straight from Spotify's servers. Imported songs only live on your devices, never on Spotify's servers, so the TV can't reach them. Spotify doesn't offer any way around this.</p>
+          </div>
+          <div class="mock tv">
+            <div class="screen"><i class="x"></i></div>
+            <div class="stand"></div>
+          </div>
+        </div>
+        <div class="step card">
+          <div class="step-text">
+            <span class="step-num">&check;</span>
+            <h3>Use Spotify's version when it exists</h3>
+            <p>Connect Spotify in <b>Settings</b> and tick <b>Use Spotify's version when it exists</b> when importing. If Spotify has the song, the app adds the real Spotify track to your playlist instead of downloading it, and that plays everywhere, TVs included. Only songs Spotify doesn't have get downloaded.</p>
+            <button class="small-btn" data-goto="settings">Open Settings</button>
+          </div>
+          <div class="mock tv">
+            <div class="screen"><i class="ok"></i></div>
+            <div class="stand"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Song editor -->
@@ -220,5 +400,6 @@
   <script src="settings.js"></script>
   <script src="spotify.js"></script>
   <script src="updates.js"></script>
+  <script src="help.js"></script>
 </body>
 </html>
