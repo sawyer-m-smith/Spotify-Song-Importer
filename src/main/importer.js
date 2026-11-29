@@ -28,6 +28,7 @@ function ytdlpArgs(url, outDir, ffmpegDir, { playlist }) {
   return [
     url,
     playlist ? '--yes-playlist' : '--no-playlist',
+    ...(playlist ? ['--playlist-end', '500'] : []), // a safety limit for huge playlists
     '--newline',
     '--windows-filenames',
     '--no-overwrites',
@@ -173,6 +174,9 @@ function expandZip(zipPath) {
   return { files, cleanup: () => fs.rmSync(outDir, { recursive: true, force: true }) };
 }
 
-const isPlaylistUrl = (url) => /[?&]list=|\/playlist|\/sets\//i.test(url);
+// YouTube "Mix" and radio links (list=RD...) never end, so they always count
+// as just the one video, even with "Import whole playlists" on.
+const isMixUrl = (url) => /[?&]list=RD/.test(url) || /[?&]start_radio=1/.test(url);
+const isPlaylistUrl = (url) => !isMixUrl(url) && /[?&]list=|\/playlist|\/sets\//i.test(url);
 
 module.exports = { importUrl, importFile, expandZip, isPlaylistUrl, ytdlpArgs, friendlyError };
