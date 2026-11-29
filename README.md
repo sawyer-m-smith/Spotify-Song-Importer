@@ -29,7 +29,8 @@ Personal project for Sawyer and a friend.
    Spotify **Settings** > turn on **Show Local Files** > turn off **Downloads**
    and **Music Library** > **Add a source** > choose the library folder
    (`Music\Spotify Imports` unless you changed it). The Library tab shows
-   these steps with a button that copies the folder path.
+   these steps with a button that copies the folder path, and the **Help** tab
+   has picture guides for this PC, phones, other PCs, and TVs.
 
 ### Good to know
 
