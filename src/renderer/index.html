@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!--
+  index.html
+  The layout of the app window: the header with tabs, the Import, Library,
+  and Settings tabs, the account screen, and the song editor.
+  The look is in styles.css; the behavior is in the .js files loaded at the end.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>Song Importer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="../../build/icon.png" alt="" width="28" height="28">
+      <span>Song Importer</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" role="tab" data-tab="import" aria-selected="true">Import</button>
+      <button class="tab-btn" role="tab" data-tab="library" aria-selected="false">Library <span id="song-count" class="count"></span></button>
+      <button class="tab-btn" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    </nav>
+    <button id="sync-pill" class="pill" title="Sync now">
+      <span class="dot"></span><span id="sync-text">Not signed in</span>
+    </button>
+  </header>
+
+  <!-- Account screen: shown until you log in or choose to skip -->
+  <div id="gate" class="gate" hidden>
+    <div class="gate-card">
+      <img src="../../build/icon.png" alt="" width="56" height="56">
+      <h1>Welcome to Song Importer</h1>
+      <p class="muted">Sign in to back up your songs and keep them in sync on every PC. You can also use the app without an account.</p>
+      <div class="seg" role="tablist">
+        <button id="mode-login" class="seg-btn" aria-selected="true">Log in</button>
+        <button id="mode-signup" class="seg-btn" aria-selected="false">Create account</button>
+      </div>
+      <form id="account-form" class="stack">
+        <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+        <input id="password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required>
+        <button id="account-submit" class="primary wide" type="submit">Log in</button>
+        <p id="account-status" class="status"></p>
+      </form>
+      <button id="skip-account" class="link">Use without an account</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Import tab -->
+    <section id="tab-import" class="tab-panel">
+      <div class="grid2">
+        <div class="card">
+          <h2>Paste links</h2>
+          <textarea id="links" rows="4" placeholder="Paste YouTube or SoundCloud links, one per line"></textarea>
+          <div class="row between">
+            <label class="check"><input type="checkbox" id="whole-playlist"> Import whole playlists</label>
+            <button id="import-links" class="primary">Import</button>
+          </div>
+          <p id="links-status" class="status"></p>
+        </div>
+        <div id="dropzone" class="card drop">
+          <h2>Add files</h2>
+          <p class="muted">Drop mp3s, other audio files, or zip files here.</p>
+          <button id="pick-files">Choose files</button>
+          <p id="files-status" class="status"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Queue</h2>
+          <button id="clear-finished" class="link">Clear finished</button>
+        </div>
+        <ul id="jobs" class="jobs"></ul>
+        <p id="jobs-empty" class="empty">Nothing importing right now. Paste links or drop files above.</p>
+      </div>
+    </section>
+
+    <!-- Library tab -->
+    <section id="tab-library" class="tab-panel" hidden>
+      <div id="spotify-tip" class="card tip" hidden>
+        <div class="card-head">
+          <h2>Show these songs in Spotify</h2>
+          <button id="tip-done" class="link">Got it</button>
+        </div>
+        <ol>
+          <li>In Spotify, open <b>Settings</b> and turn on <b>Show Local Files</b>.</li>
+          <li>Under <b>Local Files</b>, turn off <b>Downloads</b> and <b>Music Library</b>.</li>
+          <li>Click <b>Add a source</b> and choose your library folder. <button id="copy-path" class="link">Copy its path</button></li>
+        </ol>
+        <p class="muted small">Once per computer. New songs then show up in Your Library under Local Files.</p>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search your library">
+        <select id="sort" aria-label="Sort songs">
+          <option value="added">Recently added</option>
+          <option value="title">Title</option>
+          <option value="artist">Artist</option>
+        </select>
+        <button id="open-folder">Open folder</button>
+      </div>
+      <ul id="songs" class="songs"></ul>
+      <p id="songs-empty" class="empty" hidden>No songs yet. Import some from the Import tab.</p>
+    </section>
+
+    <!-- Settings tab -->
+    <section id="tab-settings" class="tab-panel" hidden>
+      <div class="card">
+        <h2>Account</h2>
+        <p id="account-line" class="muted"></p>
+        <div class="row">
+          <button id="account-action"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Library folder</h2>
+        <p class="muted small">Where your songs are saved. Spotify reads this folder.</p>
+        <p id="folder-path" class="path"></p>
+        <div class="row">
+          <button id="change-folder">Change folder</button>
+          <button id="open-folder-2">Open folder</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Running in the background</h2>
+        <label class="check"><input type="checkbox" id="close-to-tray"> Keep running in the system tray when the window is closed</label>
+        <label class="check"><input type="checkbox" id="start-with-windows"> Start with Windows</label>
+        <p id="start-note" class="muted small" hidden>Start with Windows works in the installed app.</p>
+      </div>
+
+      <details class="card log">
+        <summary><h2>Activity</h2></summary>
+        <div id="log"></div>
+      </details>
+
+      <p id="version" class="muted small center"></p>
+    </section>
+  </main>
+
+  <!-- Song editor -->
+  <div id="editor" class="modal" hidden>
+    <form id="editor-form" class="modal-card">
+      <div class="editor-grid">
+        <div>
+          <div class="cover big"><img id="ed-cover" alt=""></div>
+          <button id="ed-change-cover" type="button" class="wide">Change cover</button>
+          <p id="ed-cover-note" class="muted small"></p>
+        </div>
+        <div class="stack">
+          <label>Title <input id="ed-title" required></label>
+          <label>Artist <input id="ed-artist"></label>
+          <label>Album <input id="ed-album"></label>
+          <p id="ed-file" class="muted small path"></p>
+        </div>
+      </div>
+      <p id="ed-status" class="status"></p>
+      <div class="row between">
+        <div class="row">
+          <button id="ed-delete" type="button" class="danger">Delete song</button>
+          <button id="ed-reveal" type="button" class="link">Show in folder</button>
+        </div>
+        <div class="row">
+          <button id="ed-cancel" type="button">Cancel</button>
+          <button id="ed-save" type="submit" class="primary">Save</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+  <script src="import.js"></script>
+  <script src="library.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

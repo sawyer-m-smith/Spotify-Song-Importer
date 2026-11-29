@@ -1,13 +1,16 @@
-// Connects the app to Supabase.
-// The login is saved to a small file in the app's data folder so you stay
-// logged in between launches (Node has no browser storage to keep it in).
+/**
+ * supabase.js
+ * Creates the one Supabase client the whole app shares.
+ *
+ * Your login is saved to session.json in the app's data folder, so you stay
+ * logged in between launches. (Node has no browser storage to keep it in.)
+ */
+
 const { createClient } = require('@supabase/supabase-js');
 const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
-
-const SUPABASE_URL = 'https://lnkexwkymxlkcfjrgpeo.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_IiQ_Q1qKCSAu1Fb2M5wUvg_KcjKSKyT';
+const { SUPABASE_URL, SUPABASE_KEY } = require('./config');
 
 const sessionFile = path.join(app.getPath('userData'), 'session.json');
 
@@ -26,11 +29,7 @@ function writeAll(data) {
 
 const fileStorage = {
   getItem: (key) => readAll()[key] ?? null,
-  setItem: (key, value) => {
-    const data = readAll();
-    data[key] = value;
-    writeAll(data);
-  },
+  setItem: (key, value) => writeAll({ ...readAll(), [key]: value }),
   removeItem: (key) => {
     const data = readAll();
     delete data[key];
@@ -47,4 +46,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
-module.exports = supabase;
+/** Returns the logged-in user, or null. Never makes a network call. */
+async function currentUser() {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user ?? null;
+}
+
+module.exports = { supabase, currentUser };
