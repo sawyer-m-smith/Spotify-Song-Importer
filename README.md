@@ -30,18 +30,22 @@ them. Otherwise the app downloads them once into its data folder.
 
 | File | Job |
 | --- | --- |
-| `main.js` | Starts the app, opens the window, handles every request from it |
-| `preload.js` | The safe bridge that lets the window ask main.js for things |
-| `index.html`, `styles.css`, `renderer.js` | The window: layout, look, and clicks |
-| `supabase.js` | Connection to Supabase, and keeps you logged in between launches |
-| `lib/importer.js` | Runs yt-dlp with the right options for mp3, tags, and cover art |
-| `lib/sync.js` | Compares the local folder with the cloud and fills the gaps |
-| `lib/binaries.js` | Finds or downloads yt-dlp and ffmpeg |
+| `src/main/index.js` | Starts the app, the window, the tray, and background sync |
+| `src/main/ipc.js` | Answers every request the window makes |
+| `src/main/importer.js`, `src/main/queue.js` | Import links, playlists, audio files, and zips, one at a time |
+| `src/main/library.js` | Lists songs, edits tags and cover art, deletes songs |
+| `src/main/sync.js`, `src/main/syncRunner.js` | Two-way sync with Supabase, and when it runs |
+| `src/main/supabase.js`, `src/main/config.js` | Supabase connection and public settings |
+| `src/main/tools.js` | Finds or downloads yt-dlp and ffmpeg |
+| `src/main/settings.js`, `src/main/tray.js` | Saved settings, and the system tray icon |
+| `src/preload.js` | The safe bridge between the window and the main process |
+| `src/renderer/` | The window: layout, look, and behavior of each tab |
+| `supabase/schema.sql` | Run once in Supabase to create the songs table and storage rules |
 
 ## Limits
 
 Spotify cannot play local files on TVs, speakers, or consoles (Spotify Connect
 devices), and nothing outside Spotify can change that. Phones can play them
 after downloading the playlist once while on the same Wi-Fi as a PC that has
-the files. Deleting a song is not synced yet: delete it from the folder and
-from the Supabase bucket.
+the files. Deleting a song in the app (or from the folder) deletes it on your other PCs
+at their next sync.
