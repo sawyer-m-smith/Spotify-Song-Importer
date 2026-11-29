@@ -173,6 +173,7 @@ module.exports = {
   readTags,
   listSongs,
   getCover,
+  makeCoverJpg,
   updateSong,
   deleteSong,
 };

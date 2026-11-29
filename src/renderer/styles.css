@@ -157,3 +157,11 @@ button.wide { width: 100%; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #000; padding: 10px 18px; border-radius: 999px; font-weight: 600; z-index: 30; box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Split options under the links box */
+.split-options {
+  margin-top: 12px;
+}
+.split-options p {
+  margin: 0 0 8px;
+}

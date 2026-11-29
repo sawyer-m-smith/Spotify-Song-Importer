@@ -7,10 +7,22 @@
 $('import-links').addEventListener('click', async () => {
   const urls = $('links').value.split(/\s+/).filter(Boolean);
   if (!urls.length) return App.setStatus('links-status', 'Paste at least one link first.', 'error');
-  const result = await window.api.importUrls(urls, { playlist: $('whole-playlist').checked });
+  const split = $('split-songs').checked;
+  const timestamps = split ? $('split-timestamps').value : '';
+  if (timestamps.trim() && urls.length > 1) {
+    return App.setStatus('links-status', 'Pasted timestamps only work with one link at a time.', 'error');
+  }
+  const result = await window.api.importUrls(urls, { playlist: $('whole-playlist').checked, split, timestamps });
   if (!result.ok) return App.setStatus('links-status', result.error, 'error');
   $('links').value = '';
-  App.setStatus('links-status', `Added ${result.count} link${result.count === 1 ? '' : 's'} to the queue.`, 'good');
+  $('split-timestamps').value = '';
+  const what = split ? 'to split' : 'to the queue';
+  App.setStatus('links-status', `Added ${result.count} link${result.count === 1 ? '' : 's'} ${what}.`, 'good');
+});
+
+// Splitting: show the optional timestamps box
+$('split-songs').addEventListener('change', () => {
+  $('split-options').hidden = !$('split-songs').checked;
 });
 
 // Ctrl+Enter in the box imports too
