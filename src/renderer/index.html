@@ -55,8 +55,16 @@
         <div class="card">
           <h2>Paste links</h2>
           <textarea id="links" rows="4" placeholder="Paste YouTube or SoundCloud links, one per line"></textarea>
-          <div class="row between">
-            <label class="check"><input type="checkbox" id="whole-playlist"> Import whole playlists</label>
+          <div class="row between bottom">
+            <div>
+              <div id="playlist-choice" hidden>
+                <label class="check"><input type="checkbox" id="whole-playlist"> <span>Import the whole playlist, not just the one song</span></label>
+                <p class="muted small hint">Your link points to a song inside a playlist. Leave this off to import only that song.</p>
+              </div>
+              <label class="check" title="Adds Spotify's own version to your chosen playlist instead of downloading, when Spotify has the song">
+                <input type="checkbox" id="use-spotify"> <span>Use Spotify's version when it exists <span id="spotify-hint" class="muted small"></span></span>
+              </label>
+            </div>
             <button id="import-links" class="primary">Import</button>
           </div>
           <p id="links-status" class="status"></p>
@@ -115,6 +123,20 @@
         <div class="row">
           <button id="account-action"></button>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Spotify</h2>
+        <p class="muted small">When a song you import is already on Spotify, the app can add Spotify's own version to a playlist instead of downloading it. Those play everywhere, even on a TV or speaker.</p>
+        <p id="spotify-line"></p>
+        <div class="row">
+          <button id="spotify-connect"></button>
+        </div>
+        <div id="spotify-options" class="stack" hidden>
+          <label class="check"><input type="checkbox" id="use-spotify-2"> Use Spotify's version when it exists</label>
+          <label>Add matched songs to <select id="spotify-target"></select></label>
+        </div>
+        <p id="spotify-status" class="status"></p>
       </div>
 
       <div class="card">
@@ -179,5 +201,6 @@
   <script src="import.js"></script>
   <script src="library.js"></script>
   <script src="settings.js"></script>
+  <script src="spotify.js"></script>
 </body>
 </html>

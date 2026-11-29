@@ -10,8 +10,18 @@ $('import-links').addEventListener('click', async () => {
   const result = await window.api.importUrls(urls, { playlist: $('whole-playlist').checked });
   if (!result.ok) return App.setStatus('links-status', result.error, 'error');
   $('links').value = '';
+  updatePlaylistChoice();
   App.setStatus('links-status', `Added ${result.count} link${result.count === 1 ? '' : 's'} to the queue.`, 'good');
 });
+
+// The playlist option only shows up when a pasted link belongs to a playlist.
+const isPlaylistLink = (url) => /[?&]list=|\/playlist|\/sets\//i.test(url);
+function updatePlaylistChoice() {
+  const any = $('links').value.split(/\s+/).some(isPlaylistLink);
+  $('playlist-choice').hidden = !any;
+  if (!any) $('whole-playlist').checked = false;
+}
+$('links').addEventListener('input', updatePlaylistChoice);
 
 // Ctrl+Enter in the box imports too
 $('links').addEventListener('keydown', (event) => {
@@ -63,7 +73,8 @@ function renderJobs(jobs) {
         const detail = document.createElement('span');
         detail.className = 'detail';
         detail.textContent =
-          job.status === 'waiting' ? 'Waiting' : job.status === 'failed' ? job.error : job.status === 'done' ? 'Added' + (job.saved.length > 1 ? ` ${job.saved.length} songs` : '') : job.detail;
+          job.status === 'waiting' ? 'Waiting' : job.status === 'failed' ? job.error : job.status === 'done' ? job.detail || 'Added' : job.detail;
+        if (job.status === 'done' && job.onSpotify?.length) li.classList.add('spotify');
         detail.title = detail.textContent;
         li.append(icon, label, detail);
         if (job.status === 'working') {

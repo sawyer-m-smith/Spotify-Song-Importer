@@ -64,6 +64,7 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 20px; }
 .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .row.between { justify-content: space-between; margin-top: 12px; }
+.row.bottom { align-items: flex-end; flex-wrap: nowrap; }
 .stack { display: grid; gap: 10px; }
 @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } .brand span { display: none; } }
 
@@ -91,6 +92,7 @@ button.danger.armed { background: var(--red); color: #000; border-color: var(--r
 button.link { background: none; border: 0; padding: 0; min-height: 0; color: var(--green); }
 button.link:hover { text-decoration: underline; }
 button.wide { width: 100%; }
+.hint { margin: -4px 0 6px 28px; }
 .status { margin: 8px 0 0; min-height: 1.4em; color: var(--mute); font-size: 14px; }
 .status.error { color: var(--red); }
 .status.good { color: var(--green); }
@@ -108,6 +110,7 @@ button.wide { width: 100%; }
 .job .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .job .detail { color: var(--mute); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
 .job[data-status="failed"] .detail { color: var(--red); }
+.job.spotify .detail { color: var(--green); }
 .job .bar { grid-column: 2 / 4; height: 3px; background: #333; border-radius: 2px; overflow: hidden; }
 .job .bar > div { height: 100%; background: var(--green); transition: width 0.2s; }
 

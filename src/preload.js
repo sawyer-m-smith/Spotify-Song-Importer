@@ -34,6 +34,10 @@ contextBridge.exposeInMainWorld('api', {
 
   syncNow: call('sync:now'),
 
+  connectSpotify: call('spotify:connect'),
+  disconnectSpotify: call('spotify:disconnect'),
+  spotifyPlaylists: call('spotify:playlists'),
+
   setSettings: call('settings:set'),
   chooseFolder: call('settings:chooseFolder'),
   openExternal: call('shell:openExternal'),

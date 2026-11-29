@@ -12,6 +12,7 @@ const settings = require('./settings');
 const library = require('./library');
 const queue = require('./queue');
 const syncRunner = require('./syncRunner');
+const spotify = require('./spotify');
 const { AUDIO_EXTENSIONS } = require('./config');
 
 function register({ getWindow, applyStartWithWindows, canStartWithWindows }) {
@@ -27,6 +28,7 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows }) {
       version: app.getVersion(),
       canStartWithWindows: canStartWithWindows(),
       sync: syncRunner.getStatus(),
+      spotify: spotify.status(),
       jobs: queue.snapshot(),
     };
   });
@@ -139,11 +141,35 @@ function register({ getWindow, applyStartWithWindows, canStartWithWindows }) {
   // ---- Sync ----
   handle('sync:now', () => syncRunner.syncNow());
 
+  // ---- Spotify ----
+  handle('spotify:connect', async () => {
+    try {
+      return { ok: true, ...(await spotify.connect()) };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+  handle('spotify:disconnect', () => {
+    settings.set({ useSpotifyVersion: false });
+    return spotify.disconnect();
+  });
+  handle('spotify:playlists', async () => {
+    try {
+      return { ok: true, playlists: await spotify.playlists() };
+    } catch (err) {
+      return { ok: false, error: err.message };
+    }
+  });
+
   // ---- Settings ----
   handle('settings:set', (changes) => {
     const allowed = {};
-    for (const key of ['closeToTray', 'spotifyTipDone', 'trayHintShown']) {
+    for (const key of ['closeToTray', 'spotifyTipDone', 'trayHintShown', 'useSpotifyVersion']) {
       if (key in (changes || {})) allowed[key] = !!changes[key];
+    }
+    const target = changes?.spotifyTarget;
+    if (target && typeof target.id === 'string' && typeof target.name === 'string') {
+      allowed.spotifyTarget = { id: target.id.slice(0, 64), name: target.name.slice(0, 200) };
     }
     if ('startWithWindows' in (changes || {})) applyStartWithWindows(!!changes.startWithWindows);
     return settings.set(allowed);
