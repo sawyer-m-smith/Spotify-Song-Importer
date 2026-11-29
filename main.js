@@ -45,6 +45,36 @@ ipcMain.handle('login', async (event, email, password) => {
   return 'Logged in as ' + data.user.email;
 });
 
+ipcMain.handle('sync', async () => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return 'Log in first.';
+
+  const folder = path.join(app.getPath('music'), 'Spotify Imports');
+  fs.mkdirSync(folder, { recursive: true });
+
+  const { data: cloudFiles, error } = await supabase.storage.from('songs').list(user.id, { limit: 1000 });
+  if (error) return 'Could not read the cloud: ' + error.message;
+  const cloudNames = cloudFiles.map((file) => file.name);
+
+  const localNames = fs.readdirSync(folder).filter((name) => name.endsWith('.mp3'));
+
+  let uploaded = 0;
+  for (const name of localNames) {
+    const cloudName = Buffer.from(name).toString('base64url');
+    if (cloudNames.includes(cloudName)) continue;
+
+    const fileData = fs.readFileSync(path.join(folder, name));
+    const { error: uploadError } = await supabase.storage
+      .from('songs')
+      .upload(user.id + '/' + cloudName, fileData, { contentType: 'audio/mpeg' });
+
+    if (uploadError) console.log('Upload failed for', name, uploadError.message);
+    else uploaded++;
+  }
+
+  return 'Uploaded ' + uploaded + ' song(s).';
+});
+
 
 app.whenReady().then(createWindow);
 app.on('window-all-closed', () => app.quit());

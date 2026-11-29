@@ -21,3 +21,11 @@ loginButton.addEventListener('click', async () => {
   loginStatus.textContent = 'Logging in...';
   loginStatus.textContent = await window.api.login(emailBox.value.trim(), passwordBox.value);
 });
+
+const syncButton = document.getElementById('sync');
+const syncStatus = document.getElementById('sync-status');
+
+syncButton.addEventListener('click', async () => {
+  syncStatus.textContent = 'Syncing...';
+  syncStatus.textContent = await window.api.sync();
+});
