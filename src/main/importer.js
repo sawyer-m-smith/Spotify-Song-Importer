@@ -28,6 +28,7 @@ function ytdlpArgs(url, outDir, ffmpegDir, { playlist }) {
   return [
     url,
     playlist ? '--yes-playlist' : '--no-playlist',
+    ...(playlist ? ['--playlist-end', '500'] : []), // a safety limit for huge playlists
     '--newline',
     '--windows-filenames',
     '--no-overwrites',
@@ -36,6 +37,8 @@ function ytdlpArgs(url, outDir, ffmpegDir, { playlist }) {
 
     // Audio: best quality mp3
     '-x', '--audio-format', 'mp3', '--audio-quality', '0',
+    // 44,100 samples per second: Spotify's desktop app won't play 48,000 mp3s
+    '--ppa', 'ExtractAudio:-ar 44100',
 
     // Tags: artist falls back to the uploader; "Artist - Song" titles are split
     '--embed-metadata',
@@ -138,7 +141,7 @@ async function importFile(sourcePath, { log = () => {} } = {}) {
   } else {
     const { ffmpeg } = await getTools(log);
     const common = ['-y', '-loglevel', 'error', '-i', sourcePath];
-    const audio = ['-codec:a', 'libmp3lame', '-q:a', '0', '-map_metadata', '0', '-id3v2_version', '3', '-f', 'mp3'];
+    const audio = ['-codec:a', 'libmp3lame', '-q:a', '0', '-ar', '44100', '-map_metadata', '0', '-id3v2_version', '3', '-f', 'mp3'];
     try {
       // Keep embedded cover art if the file has some
       await run(ffmpeg, [...common, '-map', '0:a:0', '-map', '0:v:0?', '-c:v', 'mjpeg', '-disposition:v', 'attached_pic', ...audio, tmp]);
@@ -173,6 +176,9 @@ function expandZip(zipPath) {
   return { files, cleanup: () => fs.rmSync(outDir, { recursive: true, force: true }) };
 }
 
-const isPlaylistUrl = (url) => /[?&]list=|\/playlist|\/sets\//i.test(url);
+// YouTube "Mix" and radio links (list=RD...) never end, so they always count
+// as just the one video, even with "Import whole playlists" on.
+const isMixUrl = (url) => /[?&]list=RD/.test(url) || /[?&]start_radio=1/.test(url);
+const isPlaylistUrl = (url) => !isMixUrl(url) && /[?&]list=|\/playlist|\/sets\//i.test(url);
 
 module.exports = { importUrl, importFile, expandZip, isPlaylistUrl, ytdlpArgs, friendlyError };

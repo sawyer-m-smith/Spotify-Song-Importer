@@ -112,7 +112,7 @@ async function findOnSpotify(song) {
 async function readLink(url, { playlist = false, log = () => {} } = {}) {
   const { ytdlp } = await getTools(log);
   return new Promise((resolve, reject) => {
-    const args = [url, playlist ? '--yes-playlist' : '--no-playlist', '--dump-json', '--skip-download', '--ignore-errors', '--no-warnings'];
+    const args = [url, playlist ? '--yes-playlist' : '--no-playlist', ...(playlist ? ['--playlist-end', '500'] : []), '--dump-json', '--skip-download', '--ignore-errors', '--no-warnings'];
     const child = spawn(ytdlp, args, { windowsHide: true });
     let out = '';
     let err = '';

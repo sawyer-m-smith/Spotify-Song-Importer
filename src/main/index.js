@@ -8,6 +8,8 @@
 const { app, BrowserWindow, Notification } = require('electron');
 const path = require('path');
 const settings = require('./settings');
+const library = require('./library');
+const repair = require('./repair');
 const queue = require('./queue');
 const syncRunner = require('./syncRunner');
 const ipc = require('./ipc');
@@ -113,11 +115,24 @@ function start() {
     setStartWithWindows: applyStartWithWindows,
   });
 
+  // Converts songs Spotify can't play (48,000 Hz) to 44,100 Hz, then syncs the fixed files.
+  const repairSongs = () =>
+    repair
+      .fixSampleRates([library.libraryDir(), settings.get().sharedDir], log)
+      .then((fixed) => {
+        if (fixed) {
+          send('library-changed');
+          syncRunner.syncSoon(1500);
+        }
+      })
+      .catch((err) => log('Could not check songs for Spotify: ' + err.message));
+
   queue.on({
     change: (jobs) => send('jobs', jobs),
     imported: () => {
       send('library-changed');
       syncRunner.syncSoon(1500);
+      repairSongs(); // for mp3 files you added yourself
     },
     log,
   });
@@ -128,15 +143,21 @@ function start() {
       if (status.state === 'syncing') tray.setToolTip('Song Importer: syncing...');
       else tray.setToolTip('Song Importer');
     },
-    libraryChanged: () => send('library-changed'),
-    friendsChanged: () => send('friends-changed'),
+    libraryChanged: () => {
+      send('library-changed');
+      repairSongs(); // songs from another PC may still be 48,000 Hz
+    },
+    friendsChanged: () => {
+      send('friends-changed');
+      repairSongs();
+    },
     log,
   });
 
   updater.start({ log, changed: (state) => send('update-status', state) });
 
   // Get yt-dlp and ffmpeg ready in the background so the first import is quick.
-  getTools(log).then(() => log('Import tools ready.')).catch((err) => log('Could not set up yt-dlp or ffmpeg: ' + err.message));
+  getTools(log).then(() => { log('Import tools ready.'); repairSongs(); }).catch((err) => log('Could not set up yt-dlp or ffmpeg: ' + err.message));
 }
 
 app.on('before-quit', () => {

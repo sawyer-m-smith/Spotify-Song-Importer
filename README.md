@@ -113,6 +113,7 @@ Window (src/renderer)  <-- preload.js bridge -->  Main process (src/main)
 | `src/main/splitter.js` | Splits one long video into songs (timestamps, chapters, or quiet gaps) |
 | `src/main/timestamps.js` | Reads a track list like "3:15 Song name" |
 | `src/main/friends.js` | Friends (Spotify auto-link and friend codes) and shared collections |
+| `src/main/repair.js` | Converts songs to 44,100 Hz, the rate Spotify desktop plays reliably |
 | `src/main/queue.js` | Imports one item at a time and reports progress |
 | `src/main/matcher.js` | Decides whether a link is a song Spotify already has |
 | `src/main/spotify.js` | Spotify sign-in, search, and adding to playlists |
