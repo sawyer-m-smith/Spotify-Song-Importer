@@ -47,6 +47,26 @@ function similarity(a, b) {
 
 const versionOf = (text) => VERSION_WORDS.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(String(text)));
 
+/**
+ * Splits "Artist - Title" at the first dash that isn't inside brackets, so
+ * "YEAT MIX (2093 - BACKWARD)" isn't read as the artist "YEAT MIX (2093".
+ * Returns null if there's no such dash.
+ */
+function splitArtistTitle(text) {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '(' || c === '[') depth++;
+    else if ((c === ')' || c === ']') && depth > 0) depth--;
+    else if (depth === 0 && /[-–—]/.test(c) && /\s/.test(text[i - 1] || '') && /\s/.test(text[i + 1] || '')) {
+      const artist = text.slice(0, i).trim();
+      const title = text.slice(i + 1).trim();
+      if (artist && title) return { artist, title };
+    }
+  }
+  return null;
+}
+
 /** Best guess of artist and title from a video's details. */
 function songFromInfo(info) {
   const cleanTitle = (t) =>
@@ -59,8 +79,8 @@ function songFromInfo(info) {
     return { artist: String(info.artist || info.creator).split(',')[0].trim(), title: info.track, duration: info.duration };
   }
   const title = String(info.title || '');
-  const split = title.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-  if (split) return { artist: split[1].trim(), title: cleanTitle(split[2]), duration: info.duration };
+  const split = splitArtistTitle(title);
+  if (split) return { artist: split.artist, title: cleanTitle(split.title), duration: info.duration };
   const uploader = String(info.uploader || info.channel || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
   return { artist: uploader, title: cleanTitle(title), duration: info.duration };
 }
@@ -139,4 +159,4 @@ async function readLink(url, { playlist = false, log = () => {} } = {}) {
   });
 }
 
-module.exports = { readLink, findOnSpotify, songFromInfo, score, normalize, similarity };
+module.exports = { readLink, findOnSpotify, songFromInfo, splitArtistTitle, score, normalize, similarity };

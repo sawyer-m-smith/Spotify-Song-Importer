@@ -1,7 +1,7 @@
 {
   "name": "spotify-song-importer",
   "productName": "Song Importer",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Import songs from YouTube and SoundCloud into Spotify Local Files, synced across your PCs",
   "main": "src/main/index.js",
   "scripts": {
