@@ -163,7 +163,7 @@ async function cutSong(ffmpeg, sourceFile, coverFile, song, outFile) {
     ...cover,
     '-t', String(song.end - song.start),
     '-map_metadata', '-1',
-    '-c:a', 'libmp3lame', '-q:a', '0',
+    '-c:a', 'libmp3lame', '-q:a', '0', '-ar', '44100', // Spotify won't play 48,000 mp3s
     '-id3v2_version', '3', ...metadata,
     '-f', 'mp3', outFile,
   ]);
