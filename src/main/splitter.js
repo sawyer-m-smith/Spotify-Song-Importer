@@ -19,7 +19,7 @@ const os = require('os');
 const path = require('path');
 const { getTools, run } = require('./tools');
 const library = require('./library');
-const { songFromInfo } = require('./matcher');
+const { songFromInfo, splitArtistTitle } = require('./matcher');
 const { parseTimestamps, withEnds, formatTime } = require('./timestamps');
 const { friendlyError } = require('./importer');
 
@@ -45,6 +45,26 @@ async function readInfo(url, log) {
     throw new Error(friendlyError(last.replace(/^ERROR:\s*/, '')));
   }
   return JSON.parse(out);
+}
+
+/**
+ * The artist to use for songs that don't name one. Tries "Artist - Album",
+ * then a name in front of words like "unreleased" or "mix" (so
+ * "YEAT UNRELEASED MIX" gives "Yeat"), then the channel name.
+ */
+function artistForSplit(info) {
+  const title = String(info.title || '');
+  if (!(info.track && (info.artist || info.creator)) && !splitArtistTitle(title)) {
+    const m = title.match(
+      /^\s*([^()[\]\-–—|:]+?)(?:'s)?\s+(?:(?:best|greatest|all|top|new|old|rare|every)\s+)?(?:unreleased|leaks?|leaked|snippets?|mix|mixtape|full\s+(?:album|ep|mixtape|tape|project)|album|ep|compilation|discography|songs|tracks|tape|playlist)\b/i
+    );
+    const name = m && m[1].trim();
+    if (name && name.split(/\s+/).length <= 4) {
+      const allCaps = name === name.toUpperCase() && /[A-Z]/.test(name);
+      return allCaps ? name.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : name;
+    }
+  }
+  return songFromInfo(info).artist || '';
 }
 
 /** The album name to use when the track list has no album headers. */
@@ -195,7 +215,7 @@ async function splitUrl(url, { timestamps = '', handledElsewhere = null, onUpdat
   const info = await readInfo(url, log);
 
   // Fill in the artist and album for every song
-  const fallbackArtist = songFromInfo(info).artist || '';
+  const fallbackArtist = artistForSplit(info);
   const fallbackAlbum = albumFromTitle(info);
   const finish = (plan) => {
     plan.songs.forEach((s) => {
@@ -281,4 +301,4 @@ async function splitUrl(url, { timestamps = '', handledElsewhere = null, onUpdat
   }
 }
 
-module.exports = { splitUrl, planFromInfo, planFromSilence, albumFromTitle, numberTracks, cutSong };
+module.exports = { splitUrl, artistForSplit, planFromInfo, planFromSilence, albumFromTitle, numberTracks, cutSong };
